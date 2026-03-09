@@ -10,6 +10,7 @@ interface ColorPickerProps {
   setBgStyle: (style: string) => void;
 }
 
+
 export interface ControlsProps {
   bgStyle: string;
   customBg: string | null;
@@ -33,6 +34,9 @@ export interface ControlsProps {
 
   // NEW: notify parent when a preset is chosen so it can auto-adjust colors
   onPresetChange?: (preset: string) => void;
+
+  device: DeviceConfig;
+  setDevice: (device: DeviceConfig) => void;
 }
 
 export interface ScreenItem {
@@ -47,6 +51,7 @@ export interface ScreenItem {
   titleColor: string;
   subtitleColor: string;
   isTextColorCustom: boolean;
+  device: DeviceConfig;
 }
 
 export interface ExportPreviewProps {
@@ -60,6 +65,7 @@ export interface ExportPreviewProps {
   layout: "default" | "inverted";
   titleColor: string;
  subtitleColor: string;
+ device: DeviceConfig;
 }
 
 export interface ScreenItemLeftBar {
@@ -67,18 +73,20 @@ export interface ScreenItemLeftBar {
   title?: string;
 }
 
+type DeviceType = "mobile" | "tablet" | "desktop";
+
 export interface LeftSidebarProps {
   screens: ScreenItemLeftBar[];
   activeIndex: number;
   setActiveIndex: (index: number) => void;
-  addNewScreen: () => void;
+  addNewScreen: (device: DeviceType) => void;
   deleteScreen: (id: number) => void;
   sidebarsCollapsed: boolean;
   setSidebarsCollapsed: (collapsed: boolean) => void;
 }
 
 export interface LeftSidebarPillProps {
-  addNewScreen: () => void;
+  addNewScreen: (device: DeviceType) => void;
   setSidebarsCollapsed: (value: boolean) => void;
 }
 
@@ -106,4 +114,23 @@ export interface ScreenItem {
   bgStyle: string;
   customBg: string | null;
   layout: "default" | "inverted";
+}
+
+export interface DeviceConfig {
+  id: string;
+  name: string;
+  category: "mobile" | "tablet" | "desktop";
+  frame: {
+    width: number;
+    height: number;
+    radius: number;
+    padding: number;
+  };
+  screen: {
+    safeTop: number;
+    safeBottom: number;
+    safeLeft: number;
+    safeRight: number;
+  };
+  extras?: "notch" | "camera" | "stand";
 }

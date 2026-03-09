@@ -1,5 +1,6 @@
 import React, { useRef, useEffect } from "react";
 import { en } from "../i18n/en";
+import { DeviceConfig, } from "../global";
 
 export interface PreviewProps {
   title: string;
@@ -13,6 +14,7 @@ export interface PreviewProps {
   layout: "default" | "inverted";
   titleColor: string;
   subtitleColor: string;
+  device: DeviceConfig;
 }
 
 export const Preview: React.FC<PreviewProps> = ({
@@ -27,6 +29,7 @@ export const Preview: React.FC<PreviewProps> = ({
   layout,
   titleColor,
   subtitleColor,
+  device,
 }) => {
   const isInverted = layout === "inverted";
 
@@ -55,10 +58,70 @@ export const Preview: React.FC<PreviewProps> = ({
     color: subtitleColor,
   };
 
+const renderDeviceFrame = () => {
+  const { frame, screen, extras } = device;
+
+  return (
+    <div
+      className="bg-black shadow-md"
+      style={{
+        borderRadius: frame.radius,
+        padding: frame.padding,
+      }}
+    >
+      <div
+        className="bg-white relative  flex items-center justify-center"
+        style={{
+          width: frame.width,
+          height: frame.height,
+          borderRadius: frame.radius - 8,
+        }}
+      >
+        {/* NOTCH */}
+        {extras === "notch" && (
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-16 h-3 bg-black rounded-b-xl z-10" />
+        )}
+
+        {/* CAMERA */}
+        {extras === "camera" && (
+          <div className="absolute top-3 left-1/2 -translate-x-1/2 w-3 h-3 bg-black rounded-full z-10" />
+        )}
+
+         {extras === "stand" && (
+            <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-34 h-4 bg-black rounded-b-md z-10" />
+          )}
+
+        {/* SCREEN */}
+        <div
+          className="absolute overflow-hidden"
+          style={{
+            top: screen.safeTop,
+            bottom: screen.safeBottom,
+            left: screen.safeLeft,
+            right: screen.safeRight,
+          }}
+        >
+          {screenshot ? (
+            <img
+              src={screenshot}
+              alt="Preview"
+              className={`w-full h-full object-contain`}
+            />
+          ) : (
+            <span className="text-gray-400 text-sm flex items-center justify-center h-full">
+              No screenshot
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
   return (
     <div className="flex-1">
       <div
-        className={`relative w-full max-w-md mx-auto p-6 rounded-xl shadow-xl flex flex-col ${
+        className={`relative w-full max-w-[1200px] mx-auto p-6 rounded-xl shadow-xl flex flex-col ${
           customBg ? "" : bgStyle
         } h-[700px] overflow-hidden`}
         style={{
@@ -92,25 +155,10 @@ export const Preview: React.FC<PreviewProps> = ({
         )}
 
         {/* PHONE MOCKUP */}
-        <div className="flex justify-center items-center flex-1">
-          <div className="bg-black rounded-[32px] p-2 border-4 border-black shadow-md">
-            <div className="w-[220px] h-[440px] bg-white rounded-[24px] overflow-hidden relative flex items-center justify-center">
-              {/* notch */}
-              <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-16 h-3 bg-black rounded-b-xl z-10" />
-
-              {screenshot ? (
-                <img
-                  src={screenshot}
-                  alt={en.preview.altScreenshot}
-                  className={`w-full ${isInverted ? "rotate-180" : ""}`}
-                />
-              ) : (
-                <span className="text-gray-400 text-sm text-center">
-                  {en.preview.noScreenshot}
-                </span>
-              )}
-            </div>
-          </div>
+        <div className={`flex justify-center items-center flex-1`}>
+          <div>
+    {renderDeviceFrame()}
+  </div>
         </div>
 
         {/* TITLE + SUBTITLE (inverted layout) */}

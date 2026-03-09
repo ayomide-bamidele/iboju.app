@@ -37,6 +37,8 @@ export const en = {
         titleColor: "Title color",
         subtitleColor: "Subtitle color",
         resetTextColor: "Reset to default",
+
+        device: "Device",
     },
 
     exportPreview: {

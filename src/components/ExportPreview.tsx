@@ -1,7 +1,18 @@
 import React, { useMemo } from "react";
-import { ExportPreviewProps } from "../global";
+import { ExportPreviewProps,} from "../global";
 import { en } from "../i18n/en";
 
+
+// Derive transform styles dynamically based on scaled frame dimensions
+const getExportDeviceStyle = (
+  scaledWidth: number,
+  scaledHeight: number
+): React.CSSProperties => {
+  const p = scaledWidth * 4;
+  const shadow = `drop-shadow(0 ${scaledHeight * 0.06}px ${scaledHeight * 0.1}px rgba(0,0,0,0.45))`;
+
+  
+};
 export const ExportPreview: React.FC<ExportPreviewProps> = ({
   exportRef,
   title,
@@ -13,6 +24,7 @@ export const ExportPreview: React.FC<ExportPreviewProps> = ({
   layout,
   titleColor,
   subtitleColor,
+  device,
 }) => {
   const isInverted = layout === "inverted";
 
@@ -45,6 +57,25 @@ export const ExportPreview: React.FC<ExportPreviewProps> = ({
     [customBg, textAlign]
   );
 
+ // ─── Derive export config from DeviceConfig ───────────────────────────────
+  // Scale factor: export canvas is ~6× the preview frame size
+  const SCALE = 4;
+
+  const scaledWidth  = device.frame.width  * SCALE;
+  const scaledHeight = device.frame.height * SCALE;
+  const scaledRadius = device.frame.radius * SCALE;
+  const innerRadius  = Math.max(scaledRadius - 12, 0);
+
+  const showNotch  = device.extras === "notch";
+  const showCamera = device.extras === "camera";
+  const showBase   = device.extras === "stand";
+  const isDesktop  = device.category === "desktop";
+
+  // Canvas dimensions: portrait devices get portrait canvas, desktop gets landscape
+  const exportCanvasSize = isDesktop
+    ? { width: 2600, height: 1800 }
+    : { width: Math.max(scaledWidth + 400, 1290), height: Math.max(scaledHeight + 400, 2400) };
+
   const TextBlock = (
     <div className="space-y-8">
       <h2
@@ -64,43 +95,76 @@ export const ExportPreview: React.FC<ExportPreviewProps> = ({
   );
 
   const PhoneNotch = () => (
-    <>
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-6 bg-black rounded-b-2xl z-10" />
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-16 h-2.5 bg-gray-700 rounded-full mt-[10px]" />
-    </>
+    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-52 h-9 bg-black rounded-b-full z-10" />
   );
+
+  const TabletCamera = () => (
+    <div className="absolute top-8 left-1/2 -translate-x-1/2 w-10 h-10 bg-black rounded-full z-10" />
+  );
+
+  const DesktopBase = () => (
+    <div className="absolute -bottom-12 left-1/2 transform -translate-x-1/2 w-[520px] h-9 bg-black rounded-b-lg z-30" />
+  );
+
+  
 
   return (
     <div className="invisible absolute pointer-events-none">
       <div
         ref={exportRef}
-        className={`relative w-[1290px] h-[2796px] px-32 pt-32 pb-32 rounded-xl shadow-xl flex flex-col ${
+        className={`relative p-32 rounded-xl shadow-xl flex flex-col ${
           customBg ? "" : bgStyle
         }`}
-        style={containerStyle}
+        style={{...containerStyle,
+          width: exportCanvasSize.width,
+          height: exportCanvasSize.height
+        }}
       >
         {!isInverted && TextBlock}
 
         <div className="flex-1 flex items-center justify-center">
-          <div className="bg-black rounded-[110px] p-6 border-[10px] border-black">
-            <div className="w-[950px] h-[1900px] bg-white rounded-[106px] overflow-hidden relative flex items-center justify-center">
-              <PhoneNotch />
+          <div style={getExportDeviceStyle(scaledWidth, scaledHeight)}>
+<div className={`bg-black p-6 border-black`} style={{
+              borderRadius: scaledRadius,
+              padding: device.frame.padding * SCALE * 0.8,
+            }}>
+            <div className={`bg-white relative flex items-center justify-center`} style={{
+                width: scaledWidth,
+                height: scaledHeight,
+                borderRadius: innerRadius,
+                paddingBottom: isDesktop ? 48 : 0,
+              }}>
+              {showNotch  && <PhoneNotch />}
+              {showCamera && <TabletCamera />}
+              {showBase   && <DesktopBase />}
+
+              <div className="overflow-hidden" style={{
+                  top:    device.screen.safeTop    * SCALE * 0.5,
+                  bottom: device.screen.safeBottom * SCALE * 0.5,
+                  left:   device.screen.safeLeft,
+                  right:  device.screen.safeRight,
+                }}>
+
+              
 
               {screenshot ? (
                 <img
                   src={screenshot}
                   alt={en.exportPreview.altScreenshot}
-                  className={`object-cover w-full h-full ${
-                    isInverted ? "rotate-180" : ""
-                  }`}
+                  className={`${isDesktop ? "object-cover" : ""} w-full h-full ${
+                      isInverted ? "rotate-180" : ""
+                    }`}
                 />
               ) : (
                 <span className="text-gray-400 text-2xl text-center">
                   {en.exportPreview.noScreenshot}
                 </span>
               )}
+              </div>
             </div>
           </div>
+          </div>
+          
         </div>
 
         {isInverted && <div className="mt-16">{TextBlock}</div>}
