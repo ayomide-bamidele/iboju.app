@@ -10,6 +10,16 @@ interface ColorPickerProps {
   setBgStyle: (style: string) => void;
 }
 
+export type PositionPreset =
+  | "centered"
+  | "bleed-bottom"
+  | "bleed-top"
+  | "float-center"
+  | "float-bottom"
+  | "tilt-left"
+  | "tilt-right"
+  | "perspective";
+
 export interface ControlsProps {
   bgStyle: string;
   customBg: string | null;
@@ -33,6 +43,11 @@ export interface ControlsProps {
 
   // NEW: notify parent when a preset is chosen so it can auto-adjust colors
   onPresetChange?: (preset: string) => void;
+
+  
+
+  positionPreset: PositionPreset;
+  setPositionPreset: (preset: PositionPreset) => void;
 }
 
 export interface ScreenItem {
@@ -47,6 +62,7 @@ export interface ScreenItem {
   titleColor: string;
   subtitleColor: string;
   isTextColorCustom: boolean;
+  positionPreset: PositionPreset;
 }
 
 export interface ExportPreviewProps {
@@ -60,12 +76,15 @@ export interface ExportPreviewProps {
   layout: "default" | "inverted";
   titleColor: string;
  subtitleColor: string;
+ positionPreset: PositionPreset;
 }
 
 export interface ScreenItemLeftBar {
   id: number;
   title?: string;
 }
+
+type DeviceType = "mobile" | "tablet" | "desktop";
 
 export interface LeftSidebarProps {
   screens: ScreenItemLeftBar[];
@@ -106,4 +125,6 @@ export interface ScreenItem {
   bgStyle: string;
   customBg: string | null;
   layout: "default" | "inverted";
+  positionPreset: PositionPreset;
 }
+

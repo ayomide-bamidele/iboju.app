@@ -1,5 +1,39 @@
 import React, { useRef, useEffect } from "react";
 import { en } from "../i18n/en";
+import { PositionPreset } from "../global";
+
+// Presets that need the canvas to NOT clip the device
+const BLEED_PRESETS: PositionPreset[] = ["bleed-bottom", "bleed-top"];
+
+// Style applied to the device wrapper div
+const DEVICE_WRAPPER_STYLES: Record<PositionPreset, React.CSSProperties> = {
+  "centered":     {},
+  "bleed-bottom": { transform: "translateY(30%)" },
+  "bleed-top":    { transform: "translateY(-30%)" },
+  "float-center": {
+    transform: "translateY(-12px)",
+    filter: "drop-shadow(0 24px 32px rgba(0,0,0,0.35))",
+  },
+  "float-bottom": {
+    transform: "translateY(20px)",
+    filter: "drop-shadow(0 24px 32px rgba(0,0,0,0.35))",
+  },
+  "tilt-left":    { transform: "rotate(-8deg) translateY(-8px)" },
+  "tilt-right":   { transform: "rotate(8deg) translateY(-8px)" },
+  "perspective":  { transform: "perspective(600px) rotateY(12deg)" },
+};
+
+// Alignment of the flex container holding the device
+const DEVICE_CONTAINER_ALIGN: Record<PositionPreset, string> = {
+  "centered":     "items-center",
+  "bleed-bottom": "items-end",
+  "bleed-top":    "items-start",
+  "float-center": "items-center",
+  "float-bottom": "items-end",
+  "tilt-left":    "items-center",
+  "tilt-right":   "items-center",
+  "perspective":  "items-center",
+};
 
 export interface PreviewProps {
   title: string;
@@ -13,6 +47,7 @@ export interface PreviewProps {
   layout: "default" | "inverted";
   titleColor: string;
   subtitleColor: string;
+  positionPreset: PositionPreset;
 }
 
 export const Preview: React.FC<PreviewProps> = ({
@@ -27,8 +62,10 @@ export const Preview: React.FC<PreviewProps> = ({
   layout,
   titleColor,
   subtitleColor,
+  positionPreset,
 }) => {
   const isInverted = layout === "inverted";
+  const isBleed = BLEED_PRESETS.includes(positionPreset);
 
   const titleRef = useRef<HTMLHeadingElement | null>(null);
   const subtitleRef = useRef<HTMLParagraphElement | null>(null);
@@ -92,7 +129,9 @@ export const Preview: React.FC<PreviewProps> = ({
         )}
 
         {/* PHONE MOCKUP */}
-        <div className="flex justify-center items-center flex-1">
+        <div className={`flex justify-center items-center flex-1 ${DEVICE_CONTAINER_ALIGN[positionPreset]}`}>
+          <div style={DEVICE_WRAPPER_STYLES[positionPreset]}>
+     <div className="flex justify-center items-center flex-1">
           <div className="bg-black rounded-[32px] p-2 border-4 border-black shadow-md">
             <div className="w-[220px] h-[440px] bg-white rounded-[24px] overflow-hidden relative flex items-center justify-center">
               {/* notch */}
@@ -111,6 +150,8 @@ export const Preview: React.FC<PreviewProps> = ({
               )}
             </div>
           </div>
+        </div>
+  </div>
         </div>
 
         {/* TITLE + SUBTITLE (inverted layout) */}

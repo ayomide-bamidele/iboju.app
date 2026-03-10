@@ -1,6 +1,35 @@
 import React, { useMemo } from "react";
-import { ExportPreviewProps } from "../global";
+import { ExportPreviewProps, PositionPreset } from "../global";
 import { en } from "../i18n/en";
+
+
+// Derive transform styles dynamically based on scaled frame dimensions
+const getExportDeviceStyle = (
+  preset: PositionPreset,
+): React.CSSProperties => {
+
+  switch (preset) {
+    case "centered":     return {};
+    case "bleed-bottom": return { transform: "translateY(30%)" };
+    case "bleed-top":    return { transform: "translateY(-30%)" };
+    case "float-center": return { transform: `translateY(-${scaledHeight * 0.06}px)`, filter: shadow };
+    case "float-bottom": return { transform: `translateY(${scaledHeight * 0.05}px)`,  filter: shadow };
+    case "tilt-left":    return { transform: "rotate(-8deg) translateY(-8px)" };
+    case "tilt-right":   return { transform: "rotate(8deg) translateY(-8px)" };
+    case "perspective":  return { transform: `perspective(${p}px) rotateY(12deg)` };
+  }
+};
+
+const DEVICE_CONTAINER_ALIGN: Record<PositionPreset, string> = {
+  "centered":     "items-center",
+  "bleed-bottom": "items-end",
+  "bleed-top":    "items-start",
+  "float-center": "items-center",
+  "float-bottom": "items-end",
+  "tilt-left":    "items-center",
+  "tilt-right":   "items-center",
+  "perspective":  "items-center",
+};
 
 export const ExportPreview: React.FC<ExportPreviewProps> = ({
   exportRef,
@@ -13,6 +42,7 @@ export const ExportPreview: React.FC<ExportPreviewProps> = ({
   layout,
   titleColor,
   subtitleColor,
+  positionPreset
 }) => {
   const isInverted = layout === "inverted";
 
@@ -70,6 +100,8 @@ export const ExportPreview: React.FC<ExportPreviewProps> = ({
     </>
   );
 
+  
+
   return (
     <div className="invisible absolute pointer-events-none">
       <div
@@ -82,6 +114,7 @@ export const ExportPreview: React.FC<ExportPreviewProps> = ({
         {!isInverted && TextBlock}
 
         <div className="flex-1 flex items-center justify-center">
+          <div style={getExportDeviceStyle(positionPreset)}>
           <div className="bg-black rounded-[110px] p-6 border-[10px] border-black">
             <div className="w-[950px] h-[1900px] bg-white rounded-[106px] overflow-hidden relative flex items-center justify-center">
               <PhoneNotch />
@@ -99,8 +132,11 @@ export const ExportPreview: React.FC<ExportPreviewProps> = ({
                   {en.exportPreview.noScreenshot}
                 </span>
               )}
+              
             </div>
           </div>
+          </div>
+          
         </div>
 
         {isInverted && <div className="mt-16">{TextBlock}</div>}

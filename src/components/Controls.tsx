@@ -2,6 +2,7 @@
 import React, { ChangeEvent, useState, useEffect } from "react";
 import { en } from "../i18n/en";
 import { ControlsProps } from "../global";
+import { PositionPresets } from "./PositionPresets";
 
 /* ------------------------------------------
    Collapsible Section Component (Figma-style)
@@ -77,6 +78,8 @@ export const Controls: React.FC<ControlsProps> = ({
   setIsTextColorCustom,
   handleImageUpload,
   onPresetChange,
+  positionPreset,
+  setPositionPreset,
 }) => {
   const handleCustomColorChange = (e: ChangeEvent<HTMLInputElement>) =>
     setCustomBg(e.target.value);
@@ -124,6 +127,16 @@ export const Controls: React.FC<ControlsProps> = ({
           className="block w-full text-xs text-gray-100 bg-[#111827] border border-gray-700 rounded-md px-2 py-1.5 
           file:mr-3 file:px-3 file:py-1 file:rounded file:border-0 
           file:text-xs file:bg-blue-600 file:text-white hover:file:bg-blue-500"
+        />
+      </SidebarSection>
+
+      {/* =============================
+          SECTION: Position Presets
+      ============================== */}
+      <SidebarSection id="positionPresets" title={en.controls.positionPreset} defaultOpen>
+        <PositionPresets
+          value={positionPreset}
+          onChange={setPositionPreset}
         />
       </SidebarSection>
 

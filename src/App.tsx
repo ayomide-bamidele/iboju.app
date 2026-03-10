@@ -184,6 +184,7 @@ const handleExportAll = useCallback(async () => {
         {
           ...NEW_SCREEN_TEMPLATE,
           id: Date.now(),
+          positionPreset: "centered",
         },
       ];
       setActiveIndex(next.length - 1);
@@ -352,6 +353,7 @@ const handleExportAll = useCallback(async () => {
                     layout={screen.layout}
                     titleColor={screen.titleColor}
                     subtitleColor={screen.subtitleColor}
+                    positionPreset={screen.positionPreset}
                   />
                 </div>
 
@@ -367,6 +369,7 @@ const handleExportAll = useCallback(async () => {
                     layout={screen.layout}
                     titleColor={screen.titleColor}
                     subtitleColor={screen.subtitleColor}
+                    positionPreset={screen.positionPreset}
                   />
                 )}
               </div>
@@ -418,6 +421,8 @@ const handleExportAll = useCallback(async () => {
               }
               onPresetChange={handlePresetChange}
               handleImageUpload={handleImageUpload}
+              positionPreset={activeScreen.positionPreset}
+              setPositionPreset={(preset) => updateActiveScreen({ positionPreset: preset })}
             />
           )}
         </RightSidebar>

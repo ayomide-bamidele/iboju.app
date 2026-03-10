@@ -1,4 +1,4 @@
-import { GradientOption, ScreenItem } from "./global";
+import {  GradientOption, ScreenItem } from "./global";
 import { en } from "./i18n/en";
 
 export const PRESET_GRADIENTS: GradientOption[] = [
@@ -19,4 +19,5 @@ export const NEW_SCREEN_TEMPLATE: ScreenItem = {
   titleColor: "#111827",     
   subtitleColor: "#4B5563",   
   isTextColorCustom: false,
+  positionPreset: "centered",
 };
